@@ -261,9 +261,18 @@ async function openStudentModal(mode = "add", id = null) {
 
 // Thiết lập các sự kiện trên trang (Tìm kiếm, Submit form)
 function setupEventListeners() {
+    const modalElem = document.getElementById("studentModal");
+    if (modalElem) {
+        modalElem.addEventListener("hide.bs.modal", () => {
+            if (document.activeElement && modalElem.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
+        });
+    }
+
     const searchInput = document.getElementById("searchInput");
+    let debounceTimer;
     if (searchInput) {
-        let debounceTimer;
         searchInput.addEventListener("input", (e) => {
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
@@ -276,6 +285,7 @@ function setupEventListeners() {
     if (searchForm) {
         searchForm.addEventListener("submit", (e) => {
             e.preventDefault();
+            clearTimeout(debounceTimer);
             const keyword = getCurrentSearchKeyword();
             loadStudents(keyword);
         });

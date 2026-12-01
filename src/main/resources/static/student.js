@@ -264,7 +264,7 @@ function setupEventListeners() {
     const modalElem = document.getElementById("studentModal");
     if (modalElem) {
         modalElem.addEventListener("hide.bs.modal", () => {
-            if (document.activeElement && modalElem.contains(document.activeElement)) {
+            if (document.activeElement && typeof document.activeElement.blur === "function") {
                 document.activeElement.blur();
             }
         });
@@ -272,10 +272,12 @@ function setupEventListeners() {
 
     const searchInput = document.getElementById("searchInput");
     let debounceTimer;
+    let lastSearchedKeyword = "";
     if (searchInput) {
         searchInput.addEventListener("input", (e) => {
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
+                lastSearchedKeyword = e.target.value.trim();
                 loadStudents(e.target.value);
             }, 300);
         });
@@ -287,13 +289,18 @@ function setupEventListeners() {
             e.preventDefault();
             clearTimeout(debounceTimer);
             const keyword = getCurrentSearchKeyword();
-            loadStudents(keyword);
+            if (keyword.trim() !== lastSearchedKeyword) {
+                lastSearchedKeyword = keyword.trim();
+                loadStudents(keyword);
+            }
         });
     }
 
     const btnResetSearch = document.getElementById("btnResetSearch");
     if (btnResetSearch) {
         btnResetSearch.addEventListener("click", () => {
+            clearTimeout(debounceTimer);
+            lastSearchedKeyword = "";
             if (searchInput) searchInput.value = "";
             loadStudents("");
         });
