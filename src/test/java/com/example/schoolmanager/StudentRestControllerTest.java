@@ -107,4 +107,32 @@ class StudentRestControllerTest {
         mockMvc.perform(delete("/api/students/" + student.getId()))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("API Validation: POST /api/students với dữ liệu rỗng trả về HTTP 400")
+    void testCreateStudentValidationFail() throws Exception {
+        mockMvc.perform(post("/api/students")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.studentCode", notNullValue()))
+                .andExpect(jsonPath("$.fullName", notNullValue()))
+                .andExpect(jsonPath("$.email", notNullValue()));
+    }
+
+    @Test
+    @DisplayName("API Error: GET / PUT với ID không tồn tại trả về HTTP 400")
+    void testGetAndUpdateNonExistentStudent() throws Exception {
+        String missingId = "00000000-0000-0000-0000-000000000000";
+        mockMvc.perform(get("/api/students/" + missingId))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", containsString("Không tìm thấy sinh viên")));
+
+        Student payload = new Student("SV000", "Ghost", "ghost@gmail.com", "0900000000", "C2024A");
+        mockMvc.perform(put("/api/students/" + missingId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(payload)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", containsString("Không tìm thấy sinh viên")));
+    }
 }

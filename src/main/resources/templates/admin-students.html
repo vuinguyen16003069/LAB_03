@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAB 03 - AdminLTE 4 Quản Lý Sinh Viên (Phần C)</title>
     <!-- Google Fonts -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,700;1,400&display=swap">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Bootstrap 5.3.3 CSS -->
@@ -492,6 +492,13 @@
         // Khởi động trang: tải dữ liệu sinh viên từ REST API
         document.addEventListener('DOMContentLoaded', () => {
             loadStudents();
+            document.querySelectorAll('.modal').forEach(modalEl => {
+                modalEl.addEventListener('hide.bs.modal', () => {
+                    if (document.activeElement && modalEl.contains(document.activeElement)) {
+                        document.activeElement.blur();
+                    }
+                });
+            });
         });
 
         // 1. Gọi API: GET /api/students
@@ -567,7 +574,7 @@
                             <button class="btn btn-sm btn-outline-primary" title="Chỉnh sửa" onclick="editStudent('${st.id}')">
                                 <i class="bi bi-pencil-square"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger" title="Xóa" onclick="confirmDelete('${st.id}', '${escapeHtml(st.fullName || '')}')">
+                            <button class="btn btn-sm btn-outline-danger" title="Xóa" onclick="confirmDelete('${st.id}')">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>
@@ -727,7 +734,9 @@
         }
 
         // 5. Xóa: DELETE /api/students/{id}
-        function confirmDelete(id, name) {
+        function confirmDelete(id) {
+            const target = allStudents.find(s => s.id === id);
+            const name = target && target.fullName ? target.fullName : id;
             Swal.fire({
                 title: 'Xác nhận xóa?',
                 text: `Bạn có chắc chắn muốn xóa sinh viên "${name}" khỏi cơ sở dữ liệu?`,

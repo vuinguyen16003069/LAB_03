@@ -5,6 +5,7 @@ import com.example.schoolmanager.service.StudentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.lang.NonNull;
@@ -48,7 +49,7 @@ public class StudentRestController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Thêm sinh viên mới")
-    public Student createStudent(@RequestBody @NonNull Student student) {
+    public Student createStudent(@Valid @RequestBody @NonNull Student student) {
         student.setId(null); // Đảm bảo tự tạo UUID mới nếu chưa có
         return studentService.save(student);
     }
@@ -60,7 +61,8 @@ public class StudentRestController {
     public Student updateStudent(
             @Parameter(description = "UUID của sinh viên cần cập nhật")
             @PathVariable @NonNull UUID id,
-            @RequestBody @NonNull Student student) {
+            @Valid @RequestBody @NonNull Student student) {
+        studentService.getById(id); // Xác nhận sinh viên tồn tại trước khi cập nhật
         student.setId(id);
         return studentService.save(student);
     }

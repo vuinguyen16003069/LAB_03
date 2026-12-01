@@ -8,6 +8,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "students")
@@ -18,12 +20,16 @@ public class Student {
     @Column(name = "id")
     private UUID id;
 
+    @NotBlank(message = "Mã sinh viên không được để trống")
     @Column(name = "student_code")
     private String studentCode;
 
+    @NotBlank(message = "Họ và tên không được để trống")
     @Column(name = "full_name")
     private String fullName;
 
+    @NotBlank(message = "Email không được để trống")
+    @Email(message = "Email không đúng định dạng")
     @Column(name = "email")
     private String email;
 
